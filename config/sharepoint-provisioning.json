@@ -1,0 +1,61 @@
+{
+  "site": {
+    "title": "OnboardingPortal",
+    "alias": "OnboardingPortal",
+    "urlPath": "/sites/OnboardingPortal",
+    "timezone": 20
+  },
+  "lists": [
+    "OnboardingRequests",
+    "PortalUsers",
+    "Employees",
+    "Policies",
+    "PolicyAcceptances",
+    "TrainingModules",
+    "TrainingAssignments",
+    "TrainingProgress",
+    "QuizQuestions",
+    "QuizAttempts",
+    "Approvals",
+    "Departments",
+    "JobRoles",
+    "Notifications",
+    "AuditLogs",
+    "ApplicationSettings",
+    "InternalNotes",
+    "InformationRequests"
+  ],
+  "libraries": [
+    "Onboarding Documents",
+    "Company Policies",
+    "Training Resources"
+  ],
+  "folders": [
+    "Onboarding Documents/Employees",
+    "Company Policies/Policies",
+    "Company Policies/Policies/CodeOfConduct",
+    "Company Policies/Policies/InformationSecurity",
+    "Company Policies/Policies/DataPrivacy",
+    "Company Policies/Policies/AcceptableUse",
+    "Company Policies/Policies/WorkFromHome",
+    "Company Policies/Policies/Legal",
+    "Training Resources/Training",
+    "Training Resources/Training/HR",
+    "Training Resources/Training/Security",
+    "Training Resources/Training/Delivery",
+    "Training Resources/Training/Tools"
+  ],
+  "indexedColumns": {
+    "OnboardingRequests": ["OnboardingID", "EntityType", "Status", "OwnerExternalUserID", "OwnerEmail", "SubmittedDate", "LastUpdated", "Department", "AssignedReviewerEmail"],
+    "PortalUsers": ["UserID", "PortalUsername", "Email", "Role", "Status", "CreatedDate"],
+    "Employees": ["EmployeeID", "FullName", "WorkEmail", "PersonalEmail", "Department", "Designation", "Manager", "JoiningDate", "OnboardingRequestID", "Status", "CreatedDate"],
+    "Policies": ["PolicyID", "PolicyName", "Category", "Version", "EffectiveDate", "Mandatory", "Status"],
+    "PolicyAcceptances": ["AcceptanceID", "OnboardingID", "UserID", "UserEmail", "PolicyID", "PolicyVersion", "AcceptedDate"],
+    "TrainingModules": ["TrainingID", "Mandatory", "Category", "DisplayOrder", "QuizRequired", "Status"],
+    "TrainingProgress": ["ProgressID", "OnboardingID", "TrainingID", "UserID", "Status", "QuizPassed", "HRConfirmed", "CompletedDate"],
+    "Approvals": ["ApprovalID", "OnboardingID", "EntityType", "Action", "FromStatus", "ToStatus", "ApprovedByEmail", "ActionDate"],
+    "AuditLogs": ["AuditID", "UserID", "UserEmail", "UserRole", "Action", "EntityType", "EntityID", "Timestamp", "CorrelationID"],
+    "InternalNotes": ["NoteID", "OnboardingID", "EntityType", "CreatedByEmail", "CreatedDate", "VisibilityScope"],
+    "InformationRequests": ["RequestID", "OnboardingID", "RequestedByEmail", "RequestedDocumentType", "Status", "CreatedDate", "ResponseDate"]
+  }
+}

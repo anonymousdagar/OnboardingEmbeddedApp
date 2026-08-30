@@ -1,6 +1,7 @@
 import { createEmployeeSchema } from "@/schemas/hrEmployee";
 import { getSharePointConfig } from "@/config/sharepoint";
 import { sharePointListClient } from "@/services/graph/sharePointLists";
+import { sendEmployeeCredentialsEmail } from "@/services/graph/mail";
 import { portalUserService } from "@/services/auth/portalUsers";
 import { getCurrentPortalSession } from "@/services/auth/session";
 import { canManageUsers } from "@/services/authorization/policies";
@@ -40,9 +41,10 @@ export async function POST(request: Request) {
       Title: onboardingId,
       OnboardingID: onboardingId,
       EntityType: "Employee",
-      Status: "DRAFT",
+      Status: "SUBMITTED",
       OwnerExternalUserID: user.userId,
       OwnerEmail: payload.data.employeeEmail,
+      SubmittedDate: now,
       LastUpdated: now,
       Department: payload.data.department,
       AssignedReviewerEmail: principal.email,
@@ -68,12 +70,19 @@ export async function POST(request: Request) {
       Manager: payload.data.managerEmail,
       JoiningDate: payload.data.joiningDate,
       OnboardingRequestID: onboardingId,
-      Status: "Draft",
+      Status: "Submitted",
       CreatedDate: now
     };
 
     await sharePointListClient.createItem(config.lists.onboardingRequests, onboardingFields);
     await sharePointListClient.createItem(config.lists.employees, employeeFields);
+    await sendEmployeeCredentialsEmail({
+      toEmail: payload.data.employeeEmail,
+      toName: displayName,
+      username: payload.data.portalUsername,
+      temporaryPassword,
+      onboardingId
+    });
 
     return Response.json({
       ok: true,
@@ -81,7 +90,8 @@ export async function POST(request: Request) {
         username: payload.data.portalUsername,
         email: payload.data.employeeEmail,
         temporaryPassword,
-        onboardingId
+        onboardingId,
+        emailSent: true
       }
     });
   } catch (error) {

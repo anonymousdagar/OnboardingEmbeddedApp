@@ -30,7 +30,7 @@ const fields: FieldConfig[] = [
 ];
 
 export function CreateEmployeeForm() {
-  const [createdEmployee, setCreatedEmployee] = useState<{ username: string; email: string; password: string; onboardingId?: string } | null>(null);
+  const [createdEmployee, setCreatedEmployee] = useState<{ username: string; email: string; password: string; onboardingId?: string; emailSent?: boolean } | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const {
     register,
@@ -67,7 +67,11 @@ export function CreateEmployeeForm() {
       body: JSON.stringify(values)
     });
 
-    const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string; user?: { username: string; email: string; temporaryPassword: string; onboardingId?: string } } | null;
+    const body = (await response.json().catch(() => null)) as {
+      ok?: boolean;
+      error?: string;
+      user?: { username: string; email: string; temporaryPassword: string; onboardingId?: string; emailSent?: boolean };
+    } | null;
 
     if (!response.ok || !body?.ok || !body.user) {
       setCreatedEmployee(null);
@@ -75,7 +79,13 @@ export function CreateEmployeeForm() {
       return;
     }
 
-    setCreatedEmployee({ username: body.user.username, email: body.user.email, password: body.user.temporaryPassword, onboardingId: body.user.onboardingId });
+    setCreatedEmployee({
+      username: body.user.username,
+      email: body.user.email,
+      password: body.user.temporaryPassword,
+      onboardingId: body.user.onboardingId,
+      emailSent: body.user.emailSent
+    });
     reset();
   }
 
@@ -99,7 +109,7 @@ export function CreateEmployeeForm() {
             <div className="flex items-start gap-3">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
               <div>
-                <p className="font-semibold">Portal user created and credentials queued for email.</p>
+                <p className="font-semibold">{createdEmployee.emailSent ? "Portal user created and credentials email sent." : "Portal user created."}</p>
                 <p className="mt-1">Username: {createdEmployee.username}</p>
                 <p className="mt-1">Delivery email: {createdEmployee.email}</p>
                 <p className="mt-1">Temporary password: {createdEmployee.password}</p>

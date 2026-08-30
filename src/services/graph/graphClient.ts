@@ -19,11 +19,12 @@ export class GraphClient {
     const token = await this.getAccessToken();
     const response = await this.requestWithRetry(path, token, options);
 
-    if (response.status === 204) {
+    if (response.status === 202 || response.status === 204) {
       return undefined as T;
     }
 
-    return (await response.json()) as T;
+    const responseText = await response.text();
+    return (responseText ? JSON.parse(responseText) : undefined) as T;
   }
 
   private async requestWithRetry(path: string, token: string, options: GraphRequestOptions) {

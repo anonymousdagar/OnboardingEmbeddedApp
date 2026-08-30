@@ -8,10 +8,21 @@ export class SharePointDocumentRepository implements DocumentRepository {
 
   async listByOnboardingId(onboardingId: string) {
     const entityFolder = onboardingId.startsWith("CLI-") ? "Clients" : "Employees";
-    const children = await documentLibraryClient.listChildren(this.libraries.onboardingDocuments, `${entityFolder}/${onboardingId}`);
+    const children = await this.listOnboardingDocumentFolder(`${entityFolder}/${onboardingId}`);
     return children
       .filter((item) => item.file)
       .map((item) => mapDocument(item.listItem?.fields ?? { OnboardingID: onboardingId }, { id: item.id, name: item.name }));
   }
-}
 
+  private async listOnboardingDocumentFolder(folderPath: string) {
+    try {
+      return await documentLibraryClient.listChildren(this.libraries.onboardingDocuments, folderPath);
+    } catch (error) {
+      if (error instanceof Error && (error.message.includes("itemNotFound") || error.message.includes("404 Not Found"))) {
+        return [];
+      }
+
+      throw error;
+    }
+  }
+}

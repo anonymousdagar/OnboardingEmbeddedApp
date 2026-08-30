@@ -192,6 +192,7 @@ foreach ($requiredScope in $connectScopes) {
 $graphAppId = "00000003-0000-0000-c000-000000000000"
 $graphServicePrincipal = Ensure-ServicePrincipalByAppId -AppId $graphAppId
 $sitesSelectedRole = Get-AppRoleByValue -ServicePrincipal $graphServicePrincipal -Value "Sites.Selected"
+$mailSendRole = Get-AppRoleByValue -ServicePrincipal $graphServicePrincipal -Value "Mail.Send"
 
 Write-Host "Creating runtime app registration: $DisplayName"
 $app = New-MgApplication `
@@ -203,6 +204,10 @@ $app = New-MgApplication `
       ResourceAccess = @(
         @{
           Id = $sitesSelectedRole.Id
+          Type = "Role"
+        },
+        @{
+          Id = $mailSendRole.Id
           Type = "Role"
         }
       )
@@ -223,6 +228,12 @@ Ensure-AppRoleAssignment `
   -ResourceId $graphServicePrincipal.Id `
   -AppRoleId $sitesSelectedRole.Id `
   -RoleName "Microsoft Graph Sites.Selected"
+
+Ensure-AppRoleAssignment `
+  -PrincipalId $runtimeServicePrincipal.Id `
+  -ResourceId $graphServicePrincipal.Id `
+  -AppRoleId $mailSendRole.Id `
+  -RoleName "Microsoft Graph Mail.Send"
 
 if ($SiteId) {
   $permissionBody = @{
